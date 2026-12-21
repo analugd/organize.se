@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>a casa</title>
+<style>
+:root{
+  --bg:#F4F3EE; --bg2:#FFFFFF; --ink:#1F2A22; --sub:#5B6B5F;
+  --line:#DCE2D8; --accent:#3E6B4C; --accent-ink:#EFF3ED;
+  --chip:#EEF0EA; --danger:#B5544A;
+  --r:16px;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#12160F; --bg2:#171D14; --ink:#EAEDE6; --sub:#9DAB99;
+    --line:#2A322A; --accent:#7FB08C; --accent-ink:#0F1A12;
+    --chip:#1E2419; --danger:#E08479;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12160F; --bg2:#171D14; --ink:#EAEDE6; --sub:#9DAB99;
+  --line:#2A322A; --accent:#7FB08C; --accent-ink:#0F1A12;
+  --chip:#1E2419; --danger:#E08479;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px);}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Segoe UI",Roboto,sans-serif;height:100%;}
+html,body{height:100%;}
+#app{max-width:480px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;}
+header{padding:18px 20px 8px;}
+.logo{width:34px;height:34px;border-radius:50%;border:2px solid var(--accent);}
+.date{color:var(--sub);font-size:14px;margin-top:14px;}
+main{flex:1;padding:0 20px 100px;}
+h1{font-size:30px;line-height:1.15;margin:6px 0 10px;font-weight:800;letter-spacing:-.5px;}
+.eyebrow{font-size:13px;color:var(--sub);text-transform:lowercase;margin-bottom:2px;}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:20px;margin-bottom:14px;}
+p.sub{color:var(--sub);font-size:14.5px;line-height:1.5;margin:8px 0;}
+.row{display:flex;gap:8px;}
+input[type=text],textarea{width:100%;background:var(--chip);border:1px solid var(--line);border-radius:12px;padding:13px 14px;font-size:15px;color:var(--ink);font-family:inherit;}
+textarea{resize:vertical;min-height:90px;}
+button{font-family:inherit;cursor:pointer;}
+.btn{background:var(--accent);color:var(--accent-ink);border:none;border-radius:999px;padding:13px 18px;font-size:14.5px;font-weight:700;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);}
+.btn.block{width:100%;justify-content:center;margin-top:10px;}
+.chip{background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:10px 16px;font-size:14px;display:inline-flex;align-items:center;gap:8px;color:var(--ink);}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;}
+.moods{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 6px;}
+.moods button{background:var(--bg2);border:1px solid var(--line);}
+.moods button.active{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.tile{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:16px;}
+.tile h3{margin:8px 0 4px;font-size:15.5px;}
+.tile p{margin:0;color:var(--sub);font-size:13px;line-height:1.4;}
+.tile .ic{font-size:18px;}
+section{display:none;}
+section.active{display:block;}
+.quote{border-left:3px solid var(--accent);padding-left:12px;color:var(--sub);font-size:14.5px;line-height:1.5;margin:12px 0;}
+.item{padding:12px 0;border-bottom:1px solid var(--line);}
+.item:last-child{border-bottom:none;}
+.item .k{font-size:12px;color:var(--sub);text-transform:uppercase;letter-spacing:.4px;}
+.item h4{margin:4px 0 2px;font-size:16px;}
+.empty{color:var(--sub);font-size:14.5px;padding:24px 0;text-align:center;}
+nav{position:sticky;bottom:0;background:var(--bg2);border-top:1px solid var(--line);display:flex;padding:10px 6px calc(10px + env(safe-area-inset-bottom,0px));}
+nav button{flex:1;background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--sub);font-size:11.5px;}
+nav button.active{color:var(--accent);}
+nav svg{width:22px;height:22px;}
+.linklike{color:var(--accent);font-size:14px;text-decoration:underline;}
+.hidden{display:none;}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="logo"></div>
+    <div class="date" id="today"></div>
+  </header>
+  <main>
+
+    <!-- HOJE -->
+    <section id="hoje" class="active">
+      <div class="card">
+        <div class="eyebrow">a casa é sua</div>
+        <h1>aqui você guarda<br>o que te faz bem.</h1>
+        <p class="sub" style="font-weight:600;color:var(--ink);">o que te segurou hoje?</p>
+        <div class="row">
+          <input type="text" id="guardarInput" placeholder="uma música, um filme, um lugar...">
+        </div>
+        <button class="btn block" onclick="guardarRapido()">🔖 guardar</button>
+        <p class="sub">só você vê. se não vier nada agora, dá pra começar pelo dia, aqui embaixo.</p>
+      </div>
+
+      <div class="card">
+        <div class="eyebrow">como tá o seu dia?</div>
+        <p class="sub">toca no que mais parece.</p>
+        <div class="moods" id="moodRow"></div>
+      </div>
+
+      <div class="eyebrow" style="margin:18px 0 8px;">o que dá pra fazer aqui</div>
+      <div class="grid2">
+        <div class="tile" onclick="goTo('estante')" style="cursor:pointer">
+          <div class="ic">🔖</div><h3>guardar</h3><p>uma coisa que te faz bem</p>
+        </div>
+        <div class="tile" onclick="showDespejo()" style="cursor:pointer">
+          <div class="ic">📝</div><h3>despejar</h3><p>escrever o que pesa</p>
+        </div>
+        <div class="tile" onclick="goTo('garimpo')" style="cursor:pointer">
+          <div class="ic">🔍</div><h3>garimpar</h3><p>cinco coisas pra você</p>
+        </div>
+        <div class="tile" onclick="goTo('estante')" style="cursor:pointer">
+          <div class="ic">🕰️</div><h3>linha do tempo</h3><p>tudo que você guardou</p>
+        </div>
+        <div class="tile" onclick="goTo('notas')" style="cursor:pointer;grid-column:1/-1;">
+          <div class="ic">🗒️</div><h3>bloco de notas</h3><p>informações que você precisa guardar</p>
+        </div>
+      </div>
+
+      <div id="despejoBox" class="card hidden" style="margin-top:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div class="eyebrow" style="margin:0;">despejo</div>
+          <span onclick="document.getElementById('despejoBox').classList.add('hidden')" style="cursor:pointer;color:var(--sub);font-size:18px;">✕</span>
+        </div>
+        <p class="sub">joga pra fora, sem ordem e sem filtro. só você lê.</p>
+        <textarea id="despejoText" placeholder="o que te segurou hoje?"></textarea>
+        <button class="btn block" onclick="salvarDespejo()">guardar no despejo</button>
+        <div id="despejoLista" style="margin-top:14px;"></div>
+      </div>
+
+      <div class="card" style="margin-top:14px;">
+        <div class="eyebrow" id="desafioDisciplina">desafio de hoje</div>
+        <h4 id="desafioTitulo" style="margin:4px 0 6px;font-size:18px;">carregando...</h4>
+        <p id="desafioDesc" class="sub" style="margin:0 0 10px;"></p>
+        <button class="btn block" id="desafioBtn" onclick="marcarDesafioFeito()">feito por hoje</button>
+      </div>
+
+      <div class="card" style="margin-top:14px;">
+        <div class="eyebrow">um achado pra hoje</div>
+        <h4 id="achadoTitulo" style="margin:4px 0 2px;font-size:18px;">carregando...</h4>
+        <div id="achadoMeta" class="sub" style="margin:0 0 8px;"></div>
+        <div id="achadoQuote" class="quote"></div>
+        <button class="btn ghost" onclick="guardarAchadoDoDia()">🔖 guardar achado</button>
+      </div>
+    </section>
+
+    <!-- ESTANTE -->
+    <section id="estante">
+      <div class="eyebrow">a estante</div>
+      <h1 style="font-size:26px;">o que você guardou</h1>
+      <input type="text" id="buscaEstante" placeholder="procurar" oninput="renderEstante()" style="margin-bottom:14px;">
+      <div class="card" id="listaEstante"></div>
+    </section>
+
+    <!-- GARIMPO -->
+    <section id="garimpo">
+      <div class="eyebrow">o garimpo</div>
+      <h1 style="font-size:26px;">o que tá a fim?</h1>
+      <p class="sub">músicas, livros, filmes e séries. diz o que você quer agora — a casa também cruza com o que você já escreveu no despejo e no radar sensorial pra achar cinco coisas.</p>
+      <div class="row">
+        <input type="text" id="garimpoInput" placeholder="algo calmo pro fim do dia...">
+      </div>
+      <button class="btn block" onclick="garimpar()">🔍 garimpar</button>
+      <div id="achadosGarimpo" style="margin-top:16px;"></div>
+    </section>
+
+    <!-- NOTAS -->
+    <section id="notas">
+      <span class="linklike" onclick="goTo('hoje')" style="cursor:pointer;">← hoje</span>
+      <div class="eyebrow" style="margin-top:12px;">bloco de notas</div>
+      <h1 style="font-size:26px;">o que precisa ficar guardado</h1>
+      <p class="sub">senhas não, hein. mas medidas, contatos, links, listas e lembretes cabem aqui.</p>
+      <div class="card">
+        <input type="text" id="notaTitulo" placeholder="título (ex: medidas do cliente)" style="margin-bottom:8px;">
+        <textarea id="notaTexto" placeholder="escreva aqui..." style="min-height:130px;"></textarea>
+        <div class="row" style="margin-top:10px;">
+          <button class="btn" style="flex:1;justify-content:center;" onclick="salvarNota()" id="notaBtn">salvar nota</button>
+          <button class="btn ghost hidden" id="notaCancelar" onclick="cancelarEdicaoNota()">cancelar</button>
+        </div>
+      </div>
+      <input type="text" id="buscaNotas" placeholder="procurar nas notas" oninput="renderNotas()" style="margin-bottom:14px;">
+      <div class="card" id="listaNotas"></div>
+    </section>
+
+    <!-- BATERIA -->
+    <section id="bateria">
+      <div class="eyebrow">bateria</div>
+      <h1 style="font-size:26px;">como você está?</h1>
+      <p class="sub">toque em como você está agora.</p>
+      <div class="card" id="bateriaOpcoes" style="padding:12px;"></div>
+
+      <p class="sub" style="font-size:13px;">o app não presume que toda crise é uma "crise" só de um tipo — dor, doença, reação, fadiga e outras coisas podem parecer semelhantes. isso aqui é só um registro seu, pra você.</p>
+
+      <div class="eyebrow" style="margin:18px 0 8px;">o que causou isso?</div>
+      <div id="causasChips" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;"></div>
+
+      <div class="eyebrow" style="margin:0 0 8px;">quer contar mais?</div>
+      <textarea id="bateriaTexto" placeholder="escreva como você está se sentindo..." style="margin-bottom:16px;"></textarea>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div class="eyebrow" style="margin:0;">radar sensorial</div>
+          <span id="radarMedia" class="chip" style="padding:4px 12px;font-size:12px;">0%</span>
+        </div>
+        <div id="radarSliders" style="margin-top:10px;"></div>
+      </div>
+
+      <button class="btn block" onclick="salvarRegistro()">salvar registro</button>
+
+      <div class="eyebrow" style="margin:22px 0 8px;">seus últimos registros</div>
+      <div class="card" id="listaRegistros"></div>
+    </section>
+
+    <!-- EU -->
+    <section id="eu">
+      <div class="eyebrow">eu</div>
+      <h1 style="font-size:26px;">como a casa funciona</h1>
+      <div class="card">
+        <p class="sub">cinco abas: hoje, estante, garimpo, bateria e eu. nenhuma cobra presença — dá pra usar uma só.</p>
+        <div class="item"><h4>🏠 hoje</h4><p class="sub" style="margin:0;">a página do dia: marca o humor, guarda o que te faz bem, recebe um achado.</p></div>
+        <div class="item"><h4>📚 estante</h4><p class="sub" style="margin:0;">tudo que você guardou, com o porquê de cada coisa.</p></div>
+        <div class="item"><h4>🔍 garimpo</h4><p class="sub" style="margin:0;">pede algo e recebe cinco sugestões, sem algoritmo te prendendo.</p></div>
+        <div class="item"><h4>🔋 bateria</h4><p class="sub" style="margin:0;">registra como sua energia tá agora, o que causou e como seus sentidos estão reagindo.</p></div>
+      </div>
+      <div class="card">
+        <div class="eyebrow">seus números</div>
+        <p id="stats" class="sub" style="font-size:16px;color:var(--ink);"></p>
+        <p class="sub" id="espacoTexto" style="margin-top:10px;"></p>
+      </div>
+
+      <div class="card hidden" id="backupAviso" style="border-color:var(--danger);">
+        <div class="eyebrow" style="color:var(--danger);">espaço enchendo</div>
+        <p class="sub" style="color:var(--ink);">o espaço guardado neste navegador tá quase no limite. exporte um backup agora pra não perder nada — depois é só importar de novo, inclusive quando você tiver seu próprio domínio.</p>
+        <button class="btn block" onclick="mostrarBackup()">gerar texto do backup</button>
+      </div>
+
+      <div class="card">
+        <div class="eyebrow">backup</div>
+        <p class="sub">gere o texto do backup, copie e cole onde você quiser guardar (notas do celular, Drive, e-mail pra você mesma).</p>
+        <button class="btn ghost block" onclick="mostrarBackup()">gerar texto do backup</button>
+        <div id="backupTextoBox" class="hidden" style="margin-top:12px;">
+          <textarea id="backupTextoArea" readonly style="min-height:140px;font-family:monospace;font-size:12px;"></textarea>
+          <button class="btn block" onclick="copiarBackup()">📋 copiar tudo</button>
+        </div>
+
+        <div class="eyebrow" style="margin-top:20px;">importar</div>
+        <p class="sub">cole aqui o texto de um backup salvo antes.</p>
+        <textarea id="importTextoArea" placeholder="cole o backup aqui..." style="min-height:100px;font-family:monospace;font-size:12px;"></textarea>
+        <button class="btn ghost block" onclick="importarTexto()">importar texto colado</button>
+      </div>
+
+      <button class="btn ghost block" onclick="limparDados()">apagar meus dados desta casa</button>
+    </section>
+
+  </main>
+
+  <nav>
+    <button data-tab="hoje" onclick="goTo('hoje')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
+      hoje
+    </button>
+    <button data-tab="estante" onclick="goTo('estante')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="4" height="16"/><rect x="10" y="4" width="4" height="16"/><rect x="16" y="4" width="4" height="16"/></svg>
+      estante
+    </button>
+    <button data-tab="garimpo" onclick="goTo('garimpo')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
+      garimpo
+    </button>
+    <button data-tab="bateria" onclick="goTo('bateria')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 10v4"/><path d="M6 12h1"/></svg>
+      bateria
+    </button>
+    <button data-tab="eu" onclick="goTo('eu')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+      eu
+    </button>
+  </nav>
+</div>
+
+<script>
+const MOODS = [
+  {id:'calmo',label:'calmo',color:'#7FB08C'},
+  {id:'rotina',label:'rotina',color:'#5C9E8F'},
+  {id:'atarefado',label:'atarefado',color:'#C97B4A'},
+  {id:'mente a mil',label:'mente a mil',color:'#D3A24A'},
+  {id:'perdido',label:'perdido',color:'#5C7C9E'},
+  {id:'no limite',label:'no limite',color:'#B5544A'},
+];
+const POOL = [
+  {type:'música',title:'Bloom',meta:'The Paper Kites',quote:'violão calmo pra fazer o trajeto durar mais do que o mapa marca.',tags:['calmo','natureza']},
+  {type:'música',title:'The Less I Know The Better',meta:'Tame Impala',quote:'ciúme com groove. dá pra dançar sentindo péssimo.',tags:['intro','energico']},
+  {type:'música',title:'Innerbloom',meta:'RÜFÜS DU SOL',quote:'nove minutos que fazem a cabeça parar de correr.',tags:['calmo','sensorial']},
+  {type:'música',title:'Holocene',meta:'Bon Iver',quote:'silêncio grande, voz baixa. serve pra esfriar a cabeça.',tags:['calmo','sensorial']},
+  {type:'música',title:'Sunday Morning',meta:'The Velvet Underground',quote:'preguiça bonita de domingo cedo.',tags:['aconchego','calmo']},
+
+  {type:'livro',title:'Torto Arado',meta:'Itamar Vieira Junior',quote:'o brasil que a gente não olha, contado por duas irmãs.',tags:['intro','denso']},
+  {type:'livro',title:'Stoner',meta:'John Williams',quote:'uma vida comum contada como se importasse. e importa.',tags:['aconchego','intro']},
+  {type:'livro',title:'O Sol na Cabeça',meta:'Geovani Martins',quote:'histórias curtas, ritmo de quem tá vivendo rápido.',tags:['energico','intro']},
+  {type:'livro',title:'O Pequeno Príncipe',meta:'Antoine de Saint-Exupéry',quote:'simples na forma, pesado no que fica depois.',tags:['aconchego','intro']},
+  {type:'livro',title:'A Hora da Estrela',meta:'Clarice Lispector',quote:'curto, denso, incomoda de um jeito necessário.',tags:['denso','intro']},
+  {type:'livro',title:'O Alquimista',meta:'Paulo Coelho',quote:'jornada devagar, sobre escutar o que faz sentido pra você.',tags:['calmo','natureza']},
+
+  {type:'filme',title:'Perfect Days',meta:'Wim Wenders',quote:'rotina simples que parece suficiente.',tags:['calmo','aconchego','natureza']},
+  {type:'filme',title:'O Menino e a Garça',meta:'Studio Ghibli',quote:'devagar, estranho e bonito. não precisa entender tudo.',tags:['intro','natureza']},
+  {type:'filme',title:'Kiki: Entregas a Domicílio',meta:'Studio Ghibli',quote:'uma cidade nova, um ofício simples, sem pressa de crescer.',tags:['calmo','aconchego']},
+  {type:'filme',title:'Ratatouille',meta:'Pixar',quote:'leve e caseiro, serve até pra reassistir de olho fechado.',tags:['aconchego','energico']},
+  {type:'filme',title:'Grand Budapest Hotel',meta:'Wes Anderson',quote:'cores e ritmo estranho, dá vontade de pausar e reparar nos detalhes.',tags:['energico','sensorial']},
+  {type:'filme',title:'A Viagem de Chihiro',meta:'Studio Ghibli',quote:'um mundo estranho que acolhe mesmo sendo confuso.',tags:['intro','natureza']},
+
+  {type:'série',title:'Gilmore Girls',meta:'The WB / Netflix',quote:'conversa rápida, cidade pequena, sensação de voltar pra casa.',tags:['aconchego','energico']},
+  {type:'série',title:'Parks and Recreation',meta:'NBC',quote:'gente tentando fazer o certo, sem drama pesado no meio.',tags:['aconchego','energico']},
+  {type:'série',title:'What We Do in the Shadows',meta:'FX',quote:'absurdo e bobo do jeito que não exige atenção total.',tags:['energico','sensorial']},
+  {type:'série',title:'Terrace House',meta:'Netflix/Fuji TV',quote:'ritmo lento, sem gritaria, bom pra deixar ligado no fundo.',tags:['calmo','aconchego']},
+  {type:'série',title:'Chef\'s Table',meta:'Netflix',quote:'imagem bonita de gente obcecada pelo próprio ofício.',tags:['sensorial','energico']},
+  {type:'série',title:'Midnight Diner',meta:'Netflix',quote:'episódios curtos, comida simples, ninguém grita com ninguém.',tags:['calmo','aconchego']},
+  {type:'filme',title:'Soul',meta:'Pixar',quote:'sobre achar sentido fora da produtividade.',tags:['intro','calmo']},
+  {type:'livro',title:'Água Viva',meta:'Clarice Lispector',quote:'sem enredo, só sensação. lê devagar.',tags:['sensorial','intro']},
+];
+
+const TAG_KEYWORDS = {
+  calmo: ['cansad','cansaço','estressad','ansios','sobrecarreg','pesad','exaust','barulh','ruido','ruído','agitad','ansiedade'],
+  energico: ['motivad','anim','vontade','empolgad','feliz','conquist','produtiv'],
+  intro: ['sozinh','pensando','confus','perdid','dúvida','duvida','não sei','estranho'],
+  aconchego: ['saudade','frio','solidão','solidao','carinho','conforto','falta'],
+  natureza: ['ar livre','sol','vento','chuva','parque','natureza','fora de casa'],
+  sensorial: ['luz','som','cheiro','barulho','toque','textura','sensorial'],
+  denso: ['difícil','dificil','pesa','raiva','triste','luto'],
+};
+
+function buildProfile(){
+  const textos = [
+    ...load('moc_dump',[]).slice(0,10).map(d=>d.text),
+    ...load('moc_bateria',[]).slice(0,5).map(r=>r.texto||'')
+  ].join(' ').toLowerCase();
+
+  const score = {};
+  Object.keys(TAG_KEYWORDS).forEach(tag=>{
+    score[tag] = TAG_KEYWORDS[tag].reduce((n,kw)=> n + (textos.includes(kw)?1:0), 0);
+  });
+
+  const registros = load('moc_bateria',[]).slice(0,3);
+  registros.forEach(r=>{
+    if(['pesando','economia','desligado'].includes(r.bateria)){ score.calmo+=2; score.aconchego+=1; }
+    if(r.bateria==='carregado'){ score.energico+=2; }
+    if(r.radar){
+      const media = Object.values(r.radar).reduce((a,b)=>a+b,0)/Object.values(r.radar).length;
+      if(media>65){ score.calmo+=1; score.sensorial+=1; }
+    }
+  });
+  return score;
+}
+
+const CHALLENGES = [
+  {dis:'fotografia',ic:'📷',title:'luz dura',desc:'fotografe algo só com a luz mais forte do dia, sem suavizar nada.'},
+  {dis:'fotografia',ic:'📷',title:'o que ninguém repara',desc:'uma foto de um detalhe que só você percebeu hoje.'},
+  {dis:'fotografia',ic:'📷',title:'série de três',desc:'tire três fotos do mesmo objeto, três ângulos bem diferentes.'},
+  {dis:'fotografia',ic:'📷',title:'textura solta',desc:'fotografe uma textura de perto, sem se preocupar em mostrar o objeto inteiro.'},
+  {dis:'vídeo',ic:'🎥',title:'10 segundos parado',desc:'grave um plano fixo de 10 segundos de algo acontecendo devagar.'},
+  {dis:'vídeo',ic:'🎥',title:'som primeiro',desc:'grave um áudio de ambiente e só depois pense na imagem que combina com ele.'},
+  {dis:'vídeo',ic:'🎥',title:'três cortes',desc:'edite um vídeo de 15 segundos com só três cortes, nada mais.'},
+  {dis:'vídeo',ic:'🎥',title:'mão no lugar da câmera',desc:'grave algo olhando só pras mãos fazendo a ação.'},
+  {dis:'desenho',ic:'✏️',title:'sem olhar pro papel',desc:'desenhe um objeto por 1 minuto sem tirar o olho dele.'},
+  {dis:'desenho',ic:'✏️',title:'uma linha só',desc:'desenhe algo sem tirar o lápis do papel.'},
+  {dis:'desenho',ic:'✏️',title:'memória de ontem',desc:'desenhe de memória uma cena que marcou seu dia ontem.'},
+  {dis:'desenho',ic:'✏️',title:'três minutos, três versões',desc:'desenhe o mesmo rosto ou objeto três vezes, 1 minuto cada.'},
+  {dis:'artesanato',ic:'🧵',title:'resto que sobrou',desc:'use um resto de material que já tá parado aí há tempo.'},
+  {dis:'artesanato',ic:'🧵',title:'miniatura',desc:'faça uma versão bem pequena de algo que você já sabe fazer.'},
+  {dis:'artesanato',ic:'🧵',title:'cor que você evita',desc:'use uma cor que normalmente não entra nas suas peças.'},
+  {dis:'artesanato',ic:'🧵',title:'sem referência',desc:'monte algo sem olhar pinterest ou referência nenhuma antes.'},
+];
+
+function pickDesafioDoDia(){
+  const stored = load('moc_desafio_dia', null);
+  if(stored && stored.date===todayKey()) return stored.item;
+  const item = CHALLENGES[hashStr('desafio-'+todayKey())%CHALLENGES.length];
+  save('moc_desafio_dia', {date: todayKey(), item});
+  return item;
+}
+function renderDesafio(){
+  const item = pickDesafioDoDia();
+  document.getElementById('desafioDisciplina').textContent = `${item.ic} desafio de hoje · ${item.dis}`;
+  document.getElementById('desafioTitulo').textContent = item.title;
+  document.getElementById('desafioDesc').textContent = item.desc;
+  const feitos = load('moc_desafios_feitos',[]);
+  const jaFeito = feitos.some(f=>f.date===todayKey());
+  const btn = document.getElementById('desafioBtn');
+  btn.textContent = jaFeito ? '✓ feito hoje' : 'feito por hoje';
+  btn.disabled = jaFeito;
+  btn.style.opacity = jaFeito ? 0.6 : 1;
+}
+function marcarDesafioFeito(){
+  const item = pickDesafioDoDia();
+  const feitos = load('moc_desafios_feitos',[]);
+  if(feitos.some(f=>f.date===todayKey())) return;
+  feitos.unshift({date:todayKey(), dis:item.dis, title:item.title});
+  save('moc_desafios_feitos',feitos);
+  renderDesafio();
+  toast('desafio marcado como feito');
+}
+
+let notaEditando = null;
+function esc(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function salvarNota(){
+  const titulo = document.getElementById('notaTitulo').value.trim();
+  const texto = document.getElementById('notaTexto').value.trim();
+  if(!titulo && !texto){ toast('escreva alguma coisa primeiro'); return; }
+  const notas = load('moc_notas',[]);
+  if(notaEditando!==null){
+    const n = notas.find(x=>String(x.id)===String(notaEditando));
+    if(n){ n.id = String(n.id); n.titulo=titulo; n.texto=texto; n.editado=new Date().toISOString(); }
+    else { toast('não achei essa nota pra atualizar — salvando como nova'); notas.unshift({id:'n'+Date.now(), titulo, texto, date:new Date().toISOString()}); }
+  } else {
+    notas.unshift({id:'n'+Date.now(), titulo, texto, date:new Date().toISOString()});
+  }
+  save('moc_notas',notas);
+  cancelarEdicaoNota();
+  renderNotas();
+  toast('nota salva');
+}
+function editarNota(id){
+  const n = load('moc_notas',[]).find(x=>String(x.id)===String(id));
+  if(!n){ toast('não consegui abrir essa nota'); return; }
+  notaEditando = n.id;
+  document.getElementById('notaTitulo').value = n.titulo;
+  document.getElementById('notaTexto').value = n.texto;
+  document.getElementById('notaBtn').textContent = 'atualizar nota';
+  document.getElementById('notaCancelar').classList.remove('hidden');
+  window.scrollTo({top:0,behavior:'smooth'});
+  document.getElementById('notaTitulo').focus();
+}
+function cancelarEdicaoNota(){
+  notaEditando = null;
+  document.getElementById('notaTitulo').value = '';
+  document.getElementById('notaTexto').value = '';
+  document.getElementById('notaBtn').textContent = 'salvar nota';
+  document.getElementById('notaCancelar').classList.add('hidden');
+}
+function apagarNota(id){
+  if(!confirm('apagar essa nota?')) return;
+  save('moc_notas', load('moc_notas',[]).filter(x=>String(x.id)!==String(id)));
+  if(String(notaEditando)===String(id)) cancelarEdicaoNota();
+  renderNotas();
+}
+function renderNotas(){
+  const q = (document.getElementById('buscaNotas').value||'').toLowerCase();
+  const notas = load('moc_notas',[]).filter(n=> !q || (n.titulo+' '+n.texto).toLowerCase().includes(q));
+  const el = document.getElementById('listaNotas');
+  if(notas.length===0){ el.innerHTML='<div class="empty">nenhuma nota ainda.</div>'; return; }
+  el.innerHTML = notas.map(n=>{
+    const d = new Date(n.editado||n.date).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
+    return `<div class="item">
+      <div class="k">${d}${n.editado?' · editada':''}</div>
+      <h4>${esc(n.titulo||'sem título')}</h4>
+      <p style="margin:4px 0 8px;font-size:14.5px;white-space:pre-wrap;">${esc(n.texto)}</p>
+      <span class="linklike" style="cursor:pointer;margin-right:14px;" onclick="editarNota('${esc(String(n.id))}')">editar</span>
+      <span class="linklike" style="cursor:pointer;color:var(--sub);" onclick="apagarNota('${esc(String(n.id))}')">apagar</span>
+    </div>`;
+  }).join('');
+}
+
+function hashStr(s){ let h=0; for(let i=0;i<s.length;i++){ h=(h*31 + s.charCodeAt(i))>>>0; } return h; }
+
+function scorePool(profile, seed){
+  return POOL.map(item=>{
+    const tie = seed!==undefined ? (hashStr(seed+item.title)%1000)/1000*0.6 : Math.random()*0.6;
+    return {...item, _score: item.tags.reduce((s,t)=> s + (profile[t]||0), 0) + tie};
+  }).sort((a,b)=>b._score-a._score);
+}
+
+const BATERIA = [
+  {id:'carregado',label:'Carregado',faixa:'100–80%',desc:'Consigo conversar, pensar e lidar com imprevistos.'},
+  {id:'economizando',label:'Economizando',faixa:'79–40%',desc:'Ainda funciono, mas preciso economizar energia.'},
+  {id:'pesando',label:'Pesando',faixa:'39–15%',desc:'Qualquer demanda extra pesa muito.'},
+  {id:'economia',label:'Modo economia',faixa:'< 15%',desc:'Preciso reduzir estímulos agora.'},
+  {id:'desligado',label:'Desligado',faixa:'0%',desc:'O sistema desliga pra se proteger.'},
+];
+const CAUSAS = ['Ruído alto','Luz forte','Fome','Lugar lotado','Fadiga social','Cheiro forte','Mudança inesperada'];
+const SENSORES = [
+  {id:'som',label:'Som',ic:'🔊'},
+  {id:'luz',label:'Luz',ic:'💡'},
+  {id:'toque',label:'Toque',ic:'✋'},
+  {id:'cheiro',label:'Cheiro',ic:'👃'},
+  {id:'movimento',label:'Movimento',ic:'🏃'},
+];
+let bateriaSel = null;
+let causasSel = [];
+let radarVal = {som:50,luz:50,toque:50,cheiro:50,movimento:50};
+
+function pickAchadoDoDia(){
+  const stored = load('moc_achado_dia', null);
+  if(stored && stored.date===todayKey()) return stored.item;
+  const profile = buildProfile();
+  const hasData = Object.values(profile).some(v=>v>0);
+  let item;
+  if(hasData){
+    item = scorePool(profile, todayKey())[0];
+  } else {
+    item = POOL[hashStr(todayKey())%POOL.length];
+  }
+  save('moc_achado_dia', {date: todayKey(), item});
+  return item;
+}
+function renderAchado(){
+  const item = pickAchadoDoDia();
+  document.getElementById('achadoTitulo').textContent = item.title;
+  document.getElementById('achadoMeta').textContent = `${item.type} · ${item.meta}`;
+  document.getElementById('achadoQuote').textContent = item.quote;
+}
+function guardarAchadoDoDia(){
+  const item = pickAchadoDoDia();
+  guardar(item.type, item.title, item.quote);
+}
+
+function todayKey(){ return new Date().toISOString().slice(0,10); }
+function load(k,d){ try{ const v=localStorage.getItem(k); return v? JSON.parse(v): d; }catch(e){ return d; } }
+function save(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+
+function goTo(tab){
+  document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
+  document.getElementById(tab).classList.add('active');
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active', b.dataset.tab===tab));
+  if(tab==='estante') renderEstante();
+  if(tab==='eu') renderStats();
+  if(tab==='bateria') renderBateria();
+  if(tab==='notas') renderNotas();
+  window.scrollTo(0,0);
+}
+
+function guardar(type,title,note){
+  const items = load('moc_items',[]);
+  items.unshift({type,title,note,date:new Date().toISOString()});
+  save('moc_items',items);
+  toast('guardado na sua estante');
+}
+function guardarRapido(){
+  const v = document.getElementById('guardarInput').value.trim();
+  if(!v) return;
+  guardar('anotação', v, '');
+  document.getElementById('guardarInput').value='';
+}
+function toast(msg){
+  const b=document.createElement('div');
+  b.textContent=msg;
+  b.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--accent);color:var(--accent-ink);padding:10px 18px;border-radius:999px;font-size:13px;font-weight:600;z-index:99;';
+  document.body.appendChild(b);
+  setTimeout(()=>b.remove(),1600);
+}
+
+function renderMoods(){
+  const moods = load('moc_moods',{});
+  const current = moods[todayKey()];
+  const row = document.getElementById('moodRow');
+  row.innerHTML = MOODS.map(m=>`<button class="chip ${current===m.id?'active':''}" onclick="setMood('${m.id}')"><span class="dot" style="background:${m.color}"></span>${m.label}</button>`).join('');
+}
+function setMood(id){
+  const moods = load('moc_moods',{});
+  moods[todayKey()] = id;
+  save('moc_moods',moods);
+  renderMoods();
+  toast('dia marcado');
+}
+
+function showDespejo(){
+  const box = document.getElementById('despejoBox');
+  box.classList.remove('hidden');
+  renderDespejo();
+  box.scrollIntoView({behavior:'smooth', block:'center'});
+  setTimeout(()=>document.getElementById('despejoText').focus(),300);
+}
+function salvarDespejo(){
+  const t = document.getElementById('despejoText').value.trim();
+  if(!t) return;
+  const dumps = load('moc_dump',[]);
+  dumps.unshift({text:t,date:new Date().toISOString()});
+  save('moc_dump',dumps);
+  document.getElementById('despejoText').value='';
+  renderDespejo();
+  toast('guardado no despejo');
+}
+function renderDespejo(){
+  const dumps = load('moc_dump',[]);
+  const el = document.getElementById('despejoLista');
+  if(dumps.length===0){ el.innerHTML=''; return; }
+  el.innerHTML = '<div class="eyebrow" style="margin-bottom:6px;">o que já foi despejado</div>' + dumps.map((d,i)=>{
+    const dt = new Date(d.date).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+    return `<div class="item">
+      <div class="k">${dt}</div>
+      <p style="margin:4px 0 0;font-size:14.5px;">${d.text}</p>
+      <span onclick="apagarDespejo(${i})" style="cursor:pointer;color:var(--sub);font-size:12px;text-decoration:underline;">apagar</span>
+    </div>`;
+  }).join('');
+}
+function apagarDespejo(i){
+  const dumps = load('moc_dump',[]);
+  dumps.splice(i,1);
+  save('moc_dump',dumps);
+  renderDespejo();
+}
+
+function renderEstante(){
+  const q = (document.getElementById('buscaEstante').value||'').toLowerCase();
+  const items = load('moc_items',[]).filter(i=> !q || i.title.toLowerCase().includes(q));
+  const el = document.getElementById('listaEstante');
+  if(items.length===0){ el.innerHTML='<div class="empty">ainda não tem nada guardado. comece pelo hoje.</div>'; return; }
+  el.innerHTML = items.map(i=>`
+    <div class="item">
+      <div class="k">${i.type}</div>
+      <h4>${i.title}</h4>
+      ${i.note?`<div class="quote">${i.note}</div>`:''}
+    </div>`).join('');
+}
+
+function garimpar(){
+  const pedido = (document.getElementById('garimpoInput').value||'').toLowerCase();
+  const profile = buildProfile();
+  if(pedido){
+    Object.keys(TAG_KEYWORDS).forEach(tag=>{
+      TAG_KEYWORDS[tag].forEach(kw=>{ if(pedido.includes(kw)) profile[tag] = (profile[tag]||0) + 3; });
+    });
+  }
+  const temDados = Object.values(profile).some(v=>v>0);
+  const ranked = scorePool(profile);
+  const shuffled = temDados ? ranked.slice(0,5) : [...POOL].sort(()=>Math.random()-0.5).slice(0,5);
+  const el = document.getElementById('achadosGarimpo');
+  const aviso = temDados
+    ? `<p class="sub" style="margin-bottom:10px;">baseado no que você escreveu no despejo e no radar sensorial.</p>`
+    : `<p class="sub" style="margin-bottom:10px;">ainda sem despejos ou registros de bateria pra cruzar — escreva por lá que as próximas sugestões ficam mais suas.</p>`;
+  el.innerHTML = aviso + shuffled.map(p=>`
+    <div class="card">
+      <div class="k" style="font-size:12px;color:var(--sub);text-transform:uppercase;">${p.type}</div>
+      <h4 style="margin:4px 0 2px;font-size:17px;">${p.title}</h4>
+      <div class="sub" style="margin:0 0 8px;">${p.meta}</div>
+      <div class="quote">${p.quote}</div>
+      <button class="btn ghost" onclick="guardar('${p.type}','${p.title.replace(/'/g,"\\'")}','${p.quote.replace(/'/g,"\\'")}')">🔖 guardar na estante</button>
+    </div>`).join('');
+}
+
+function renderBateria(){
+  document.getElementById('bateriaOpcoes').innerHTML = BATERIA.map(b=>`
+    <div class="item" style="cursor:pointer;padding:14px 8px;${bateriaSel===b.id?'background:var(--chip);border-radius:12px;':''}" onclick="selBateria('${b.id}')">
+      <div style="display:flex;justify-content:space-between;">
+        <h4 style="margin:0;">${b.label}</h4>
+        <span class="sub" style="margin:0;">${b.faixa}</span>
+      </div>
+      <p class="sub" style="margin:4px 0 0;">${b.desc}</p>
+    </div>`).join('');
+
+  document.getElementById('causasChips').innerHTML = CAUSAS.map(c=>`
+    <button class="chip ${causasSel.includes(c)?'active':''}" style="${causasSel.includes(c)?'background:var(--accent);color:var(--accent-ink);border-color:var(--accent);':''}" onclick="toggleCausa('${c}')">${c}</button>`).join('');
+
+  document.getElementById('radarSliders').innerHTML = SENSORES.map(s=>`
+    <div style="margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px;">
+        <span>${s.ic} ${s.label}</span><span class="sub">${radarVal[s.id]}%</span>
+      </div>
+      <input type="range" min="0" max="100" value="${radarVal[s.id]}" style="width:100%;accent-color:var(--accent);" oninput="updateRadar('${s.id}',this.value)">
+    </div>`).join('');
+  updateRadarMedia();
+  renderRegistros();
+}
+function selBateria(id){ bateriaSel = (bateriaSel===id)? null : id; renderBateria(); }
+function toggleCausa(c){
+  causasSel = causasSel.includes(c) ? causasSel.filter(x=>x!==c) : [...causasSel,c];
+  renderBateria();
+}
+function updateRadar(id,val){
+  radarVal[id] = Number(val);
+  document.getElementById('radarSliders').children[SENSORES.findIndex(s=>s.id===id)].querySelector('.sub').textContent = val+'%';
+  updateRadarMedia();
+}
+function updateRadarMedia(){
+  const vals = Object.values(radarVal);
+  const media = Math.round(vals.reduce((a,b)=>a+b,0)/vals.length);
+  document.getElementById('radarMedia').textContent = media+'%';
+}
+function salvarRegistro(){
+  if(!bateriaSel){ toast('toca em como você está primeiro'); return; }
+  const reg = {
+    bateria: bateriaSel,
+    causas: [...causasSel],
+    texto: document.getElementById('bateriaTexto').value.trim(),
+    radar: {...radarVal},
+    date: new Date().toISOString()
+  };
+  const registros = load('moc_bateria',[]);
+  registros.unshift(reg);
+  save('moc_bateria',registros);
+  bateriaSel=null; causasSel=[]; radarVal={som:50,luz:50,toque:50,cheiro:50,movimento:50};
+  document.getElementById('bateriaTexto').value='';
+  renderBateria();
+  toast('registro salvo');
+}
+function renderRegistros(){
+  const registros = load('moc_bateria',[]).slice(0,5);
+  const el = document.getElementById('listaRegistros');
+  if(registros.length===0){ el.innerHTML='<div class="empty">nenhum registro ainda.</div>'; return; }
+  el.innerHTML = registros.map(r=>{
+    const b = BATERIA.find(x=>x.id===r.bateria);
+    const d = new Date(r.date).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
+    return `<div class="item">
+      <div class="k">${d}</div>
+      <h4>${b?b.label:r.bateria}</h4>
+      ${r.causas.length?`<p class="sub" style="margin:2px 0;">${r.causas.join(', ')}</p>`:''}
+      ${r.texto?`<div class="quote">${r.texto}</div>`:''}
+    </div>`;
+  }).join('');
+}
+
+const CHAVES_MOC = ['moc_items','moc_moods','moc_dump','moc_bateria','moc_achado_dia','moc_desafio_dia','moc_desafios_feitos','moc_notas'];
+
+const LIMITE_BYTES = 5 * 1024 * 1024; // estimativa conservadora de quota do navegador
+
+function getUsageBytes(){
+  return CHAVES_MOC.reduce((total,k)=>{
+    const v = localStorage.getItem(k);
+    return total + (v ? new Blob([v]).size : 0);
+  }, 0);
+}
+
+function renderStats(){
+  const items = load('moc_items',[]).length;
+  const moods = Object.keys(load('moc_moods',{})).length;
+  const registros = load('moc_bateria',[]).length;
+  const dumps = load('moc_dump',[]).length;
+  const desafios = load('moc_desafios_feitos',[]).length;
+  document.getElementById('stats').textContent = `${items} coisas guardadas · ${moods} dias marcados · ${registros} registros de bateria · ${dumps} despejos · ${desafios} desafios criativos feitos`;
+
+  const usados = getUsageBytes();
+  const pct = Math.min(100, Math.round((usados/LIMITE_BYTES)*100));
+  document.getElementById('espacoTexto').textContent = `espaço usado neste navegador: ~${pct}%`;
+  document.getElementById('backupAviso').classList.toggle('hidden', pct < 70);
+}
+
+function mostrarBackup(){
+  const dados = {};
+  CHAVES_MOC.forEach(k=>{ const v = localStorage.getItem(k); if(v) dados[k]=JSON.parse(v); });
+  dados._exportado_em = new Date().toISOString();
+  const area = document.getElementById('backupTextoArea');
+  area.value = JSON.stringify(dados,null,2);
+  document.getElementById('backupTextoBox').classList.remove('hidden');
+  area.focus();
+  area.select();
+}
+function copiarBackup(){
+  const area = document.getElementById('backupTextoArea');
+  area.focus();
+  area.select();
+  area.setSelectionRange(0, area.value.length);
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(area.value)
+      .then(()=> toast('copiado! agora é só colar onde quiser guardar'))
+      .catch(()=> tentarCopiaAntiga(area));
+  } else {
+    tentarCopiaAntiga(area);
+  }
+}
+function tentarCopiaAntiga(area){
+  let ok = false;
+  try{ ok = document.execCommand('copy'); }catch(e){ ok = false; }
+  toast(ok ? 'copiado! agora é só colar onde quiser guardar' : 'já deixei selecionado — aperte copiar no seu teclado');
+}
+function importarTexto(){
+  const campo = document.getElementById('importTextoArea');
+  const txt = campo.value.trim();
+  if(!txt){ toast('cole o backup antes de importar'); return; }
+  try{
+    const dados = JSON.parse(txt);
+    CHAVES_MOC.forEach(k=>{ if(dados[k]!==undefined) save(k, dados[k]); });
+    renderStats(); renderEstante(); renderMoods(); renderAchado(); renderDesafio(); renderNotas();
+    campo.value='';
+    toast('backup importado');
+  }catch(e){ toast('esse texto não parece um backup válido'); }
+}
+
+function importarBackup(ev){
+  const file = ev.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    try{
+      const dados = JSON.parse(reader.result);
+      CHAVES_MOC.forEach(k=>{ if(dados[k]!==undefined) save(k, dados[k]); });
+      renderStats(); renderEstante(); renderMoods(); renderAchado(); renderDesafio(); renderNotas();
+      toast('backup importado');
+    }catch(e){ toast('arquivo inválido'); }
+  };
+  reader.readAsText(file);
+  ev.target.value = '';
+}
+function limparDados(){
+  if(confirm('apagar tudo que você guardou nesta casa?')){
+    ['moc_items','moc_moods','moc_dump','moc_bateria'].forEach(k=>localStorage.removeItem(k));
+    renderEstante(); renderMoods(); renderStats();
+    toast('dados apagados');
+  }
+}
+
+document.getElementById('today').textContent = new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+renderMoods();
+renderAchado();
+renderDesafio();
+</script>
+</html>
