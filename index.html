@@ -75,7 +75,6 @@ nav svg{width:22px;height:22px;}
 <body>
 <div id="app">
   <header>
-    <div class="logo"></div>
     <div class="date" id="today"></div>
   </header>
   <main>
@@ -165,6 +164,44 @@ nav svg{width:22px;height:22px;}
       <div id="achadosGarimpo" style="margin-top:16px;"></div>
     </section>
 
+    <!-- COMO O SALVAMENTO FUNCIONA -->
+    <section id="intro">
+      <div class="eyebrow">antes de começar</div>
+      <h1 style="font-size:26px;">onde fica guardado o que você escreve aqui</h1>
+
+      <div class="card">
+        <h4 style="margin-top:0;">tudo fica só neste navegador</h4>
+        <p class="sub">tudo que você guarda — notas, despejos, humor, registros de bateria — é salvo direto no navegador do aparelho que você tá usando agora. não vai pra nenhum servidor, nenhuma nuvem, ninguém mais vê.</p>
+      </div>
+
+      <div class="card">
+        <h4 style="margin-top:0;">o que isso quer dizer na prática</h4>
+        <p class="sub" style="margin-bottom:10px;">esses dados <strong style="color:var(--ink);">não aparecem</strong> automaticamente:</p>
+        <p class="sub" style="margin:4px 0;">• se você abrir em outro celular, computador ou tablet</p>
+        <p class="sub" style="margin:4px 0;">• se você usar o navegador no modo anônimo/privado</p>
+        <p class="sub" style="margin:4px 0;">• se você limpar o cache ou os dados de navegação do Chrome</p>
+        <p class="sub" style="margin:4px 0;">• se o site mudar de endereço (ex: for pra um domínio próprio)</p>
+      </div>
+
+      <div class="card" style="border-color:var(--danger);">
+        <h4 style="margin-top:0;color:var(--danger);">quando fazer backup</h4>
+        <p class="sub" style="margin-bottom:10px;">na aba <strong style="color:var(--ink);">eu</strong> tem um botão de gerar e copiar um backup em texto. faça isso:</p>
+        <p class="sub" style="margin:4px 0;">• antes de limpar o cache ou os dados do navegador</p>
+        <p class="sub" style="margin:4px 0;">• antes de trocar de celular, computador ou domínio</p>
+        <p class="sub" style="margin:4px 0;">• sempre que aparecer o aviso de espaço quase cheio</p>
+        <p class="sub" style="margin:4px 0;">• de vez em quando, tipo uma vez por semana, por garantia</p>
+      </div>
+
+      <div class="card">
+        <h4 style="margin-top:0;">como funciona o backup</h4>
+        <p class="sub" style="margin:4px 0;"><strong style="color:var(--ink);">1.</strong> aba eu → "gerar texto do backup" → "📋 copiar tudo"</p>
+        <p class="sub" style="margin:4px 0;"><strong style="color:var(--ink);">2.</strong> cole esse texto em algum lugar seu: notas do celular, Drive, e-mail pra você mesma</p>
+        <p class="sub" style="margin:4px 0;"><strong style="color:var(--ink);">3.</strong> quando precisar recuperar, cole esse mesmo texto na caixa "importar" da aba eu</p>
+      </div>
+
+      <button class="btn block" onclick="fecharIntro()">entendi, vamos lá</button>
+    </section>
+
     <!-- NOTAS -->
     <section id="notas">
       <span class="linklike" onclick="goTo('hoje')" style="cursor:pointer;">← hoje</span>
@@ -218,6 +255,7 @@ nav svg{width:22px;height:22px;}
       <h1 style="font-size:26px;">como a casa funciona</h1>
       <div class="card">
         <p class="sub">cinco abas: hoje, estante, garimpo, bateria e eu. nenhuma cobra presença — dá pra usar uma só.</p>
+        <span class="linklike" style="cursor:pointer;display:inline-block;margin-top:4px;" onclick="goTo('intro')">ver como o salvamento funciona e quando fazer backup →</span>
         <div class="item"><h4>🏠 hoje</h4><p class="sub" style="margin:0;">a página do dia: marca o humor, guarda o que te faz bem, recebe um achado.</p></div>
         <div class="item"><h4>📚 estante</h4><p class="sub" style="margin:0;">tudo que você guardou, com o porquê de cada coisa.</p></div>
         <div class="item"><h4>🔍 garimpo</h4><p class="sub" style="margin:0;">pede algo e recebe cinco sugestões, sem algoritmo te prendendo.</p></div>
@@ -528,6 +566,10 @@ function goTo(tab){
   if(tab==='notas') renderNotas();
   window.scrollTo(0,0);
 }
+function fecharIntro(){
+  save('moc_viu_intro', true);
+  goTo('hoje');
+}
 
 function guardar(type,title,note){
   const items = load('moc_items',[]);
@@ -802,5 +844,6 @@ document.getElementById('today').textContent = new Date().toLocaleDateString('pt
 renderMoods();
 renderAchado();
 renderDesafio();
+if(!load('moc_viu_intro', false)){ goTo('intro'); }
 </script>
 </html>
